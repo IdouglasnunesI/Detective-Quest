@@ -1,0 +1,100 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// ======================================
+// Estrutura da árvore (cada nó = uma sala)
+// ======================================
+typedef struct Sala {
+    char nome[50];          // Nome do cômodo
+    struct Sala* esquerda;  // Caminho à esquerda
+    struct Sala* direita;   // Caminho à direita
+} Sala;
+
+// --------------------------------------
+// Função: criarSala()
+// Cria dinamicamente uma nova sala com o nome informado
+// --------------------------------------
+Sala* criarSala(const char* nome) {
+    Sala* nova = (Sala*) malloc(sizeof(Sala));
+    if (!nova) {
+        printf("Erro ao alocar memoria!\n");
+        exit(1);
+    }
+    strcpy(nova->nome, nome);
+    nova->esquerda = NULL;
+    nova->direita = NULL;
+    return nova;
+}
+
+// --------------------------------------
+// Função: explorarSalas()
+// Permite o jogador navegar pela árvore interativamente
+// --------------------------------------
+void explorarSalas(Sala* atual) {
+    char escolha;
+
+    while (atual != NULL) {
+        printf("\nVoce esta na sala: %s\n", atual->nome);
+
+        // Caso seja folha (sem caminhos)
+        if (atual->esquerda == NULL && atual->direita == NULL) {
+            printf("Nao ha mais caminhos! Exploracao terminou.\n");
+            break;
+        }
+
+        printf("Escolha um caminho: (e = esquerda, d = direita, s = sair): ");
+        scanf(" %c", &escolha);
+
+        if (escolha == 'e' && atual->esquerda != NULL) {
+            atual = atual->esquerda;
+        } else if (escolha == 'd' && atual->direita != NULL) {
+            atual = atual->direita;
+        } else if (escolha == 's') {
+            printf("Exploracao encerrada pelo jogador.\n");
+            break;
+        } else {
+            printf("Caminho invalido! Tente novamente.\n");
+        }
+    }
+}
+
+// --------------------------------------
+// Função principal: main()
+// Monta a árvore da mansão e inicia a exploração
+// --------------------------------------
+int main() {
+    // Criando salas da mansão
+    Sala* hall = criarSala("Hall de Entrada");
+    Sala* salaEstar = criarSala("Sala de Estar");
+    Sala* cozinha = criarSala("Cozinha");
+    Sala* biblioteca = criarSala("Biblioteca");
+    Sala* jardim = criarSala("Jardim");
+    Sala* quarto = criarSala("Quarto Principal");
+    Sala* porao = criarSala("Porao Assombrado");
+
+    // Montando a árvore manualmente
+    hall->esquerda = salaEstar;
+    hall->direita = cozinha;
+
+    salaEstar->esquerda = biblioteca;
+    salaEstar->direita = jardim;
+
+    cozinha->esquerda = quarto;
+    cozinha->direita = porao;
+
+    // Iniciar exploração
+    printf("=== Bem-vindo(a) a Mansao Misteriosa ===\n");
+    explorarSalas(hall);
+
+    // Liberação de memória (simples, sem percorrer recursivamente neste exemplo)
+    free(hall);
+    free(salaEstar);
+    free(cozinha);
+    free(biblioteca);
+    free(jardim);
+    free(quarto);
+    free(porao);
+
+    return 0;
+}
